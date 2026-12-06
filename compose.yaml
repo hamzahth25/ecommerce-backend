@@ -1,0 +1,19 @@
+
+services:
+  db:
+    image: postgres:17
+    container_name: ecommerce-db
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/create.sql:/docker-entrypoint-initdb.d/01-create.sql:ro
+      - ./database/insert.sql:/docker-entrypoint-initdb.d/02-insert.sql:ro
+      - ./database/03-update-schema.sql:/docker-entrypoint-initdb.d/03-update-schema.sql:ro
+
+volumes:
+  postgres_data:

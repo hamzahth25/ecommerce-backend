@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:3000/api/products
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r
+
+    \  \"category_id\": 1,\r
+
+    \  \"name\": \"Keyboard\",\r
+
+    \  \"price\": 35,\r
+
+    \  \"stock\": 15\r
+
+    }"
+order: 3000

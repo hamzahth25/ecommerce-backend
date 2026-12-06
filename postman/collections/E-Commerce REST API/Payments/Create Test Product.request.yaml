@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:3000/api/products
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"category_id\": 1,\r
+
+    \  \"name\": \"Payment Test Mouse\",\r
+
+    \  \"price\": 20,\r
+
+    \  \"stock\": 30\r
+
+    }"
+order: 2000

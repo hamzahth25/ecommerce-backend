@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:3000/api/payments/4
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"order_id\": 6,\r
+
+    \  \"amount\": 100,\r
+
+    \  \"payment_method\": \"Card\",\r
+
+    \  \"date\": \"2026-12-06\"\r
+
+    }"
+order: 8000

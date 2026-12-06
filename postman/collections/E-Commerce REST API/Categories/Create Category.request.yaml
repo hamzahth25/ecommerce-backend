@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:3000/api/categories
+method: POST
+body:
+  type: json
+  content: "{\r\n  \"name\": \"Accessories\"\r\n}"
+order: 3000

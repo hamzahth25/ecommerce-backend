@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:3000/api/order-items/5
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"order_id\": 6,\r
+
+    \  \"product_id\": 1,\r
+
+    \  \"quantity\": 8\r
+
+    }"
+order: 7000
