@@ -19,6 +19,10 @@ import {
     createPaginationResponse
 } from "../utils/pagination";
 
+import {
+    getCustomerScope
+} from "../utils/ownership";
+
 // GET All Customers
 
 export async function getAllCustomers(
@@ -27,6 +31,8 @@ export async function getAllCustomers(
     next: NextFunction
 ) {
     try {
+        const customerId = getCustomerScope(req);
+
         const {
             page,
             limit,
@@ -34,14 +40,29 @@ export async function getAllCustomers(
         } = getPagination(res.locals.query);
 
         const result = await pool.query<Customer>(
-            `SELECT * FROM customers
+            `SELECT *
+       FROM customers
+       WHERE (
+         $1::INT IS NULL
+         OR customer_id = $1
+       )
        ORDER BY customer_id
-       LIMIT $1 OFFSET $2`,
-            [limit, offset]
+       LIMIT $2 OFFSET $3`,
+            [
+                customerId,
+                limit,
+                offset
+            ]
         );
 
         const countResult = await pool.query(
-            "SELECT COUNT(*) FROM customers"
+            `SELECT COUNT(*)
+       FROM customers
+       WHERE (
+         $1::INT IS NULL
+         OR customer_id = $1
+       )`,
+            [customerId]
         );
 
         const total = Number(

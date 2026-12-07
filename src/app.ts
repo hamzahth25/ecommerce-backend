@@ -1,4 +1,5 @@
 import express from "express";
+import cookieParser from "cookie-parser";
 
 import productRoutes from "./routes/product.routes";
 import categoryRoutes from "./routes/category.routes";
@@ -6,6 +7,7 @@ import customerRoutes from "./routes/customer.routes";
 import orderRoutes from "./routes/order.routes";
 import orderItemRoutes from "./routes/order-item.routes";
 import paymentRoutes from "./routes/payment.routes";
+import authRoutes from "./routes/auth.routes";
 
 import { pool } from "./config/db";
 
@@ -23,7 +25,11 @@ import {
 const app = express();
 
 
+// Global Middlewares
+
 app.use(express.json());
+
+app.use(cookieParser());
 
 
 // Home Route
@@ -56,6 +62,14 @@ app.get(
             );
         }
     }
+);
+
+
+// Authentication Routes
+
+app.use(
+    "/api/auth",
+    authRoutes
 );
 
 

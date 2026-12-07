@@ -1,0 +1,16 @@
+export type UserRole = "user" | "admin";
+
+export interface User {
+    user_id: number;
+    name: string;
+    email: string;
+    password_hash: string;
+    role: UserRole;
+    customer_id: number | null;
+    created_at: Date;
+}
+
+export type PublicUser = Omit<
+    User,
+    "password_hash"
+>;

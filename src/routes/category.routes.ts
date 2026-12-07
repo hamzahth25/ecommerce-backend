@@ -13,6 +13,14 @@ import {
 } from "../middlewares/validate.middleware";
 
 import {
+    authenticate
+} from "../middlewares/auth.middleware";
+
+import {
+    authorize
+} from "../middlewares/authorize.middleware";
+
+import {
     categorySchema
 } from "../validators/category.validator";
 
@@ -21,7 +29,11 @@ import {
     paginationSchema
 } from "../validators/common.validator";
 
+
 const router = express.Router();
+
+
+// Public Routes
 
 router.get(
     "/",
@@ -35,14 +47,21 @@ router.get(
     getCategoryById
 );
 
+
+// Admin Routes
+
 router.post(
     "/",
+    authenticate,
+    authorize("admin"),
     validate(categorySchema, "body"),
     createCategory
 );
 
 router.put(
     "/:id",
+    authenticate,
+    authorize("admin"),
     validate(idParamsSchema, "params"),
     validate(categorySchema, "body"),
     updateCategory
@@ -50,8 +69,11 @@ router.put(
 
 router.delete(
     "/:id",
+    authenticate,
+    authorize("admin"),
     validate(idParamsSchema, "params"),
     deleteCategory
 );
+
 
 export default router;

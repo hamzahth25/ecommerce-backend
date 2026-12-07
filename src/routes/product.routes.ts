@@ -13,6 +13,14 @@ import {
 } from "../middlewares/validate.middleware";
 
 import {
+    authenticate
+} from "../middlewares/auth.middleware";
+
+import {
+    authorize
+} from "../middlewares/authorize.middleware";
+
+import {
     productSchema
 } from "../validators/product.validator";
 
@@ -21,7 +29,11 @@ import {
     paginationSchema
 } from "../validators/common.validator";
 
+
 const router = express.Router();
+
+
+// Public Routes
 
 router.get(
     "/",
@@ -35,14 +47,21 @@ router.get(
     getProductById
 );
 
+
+// Admin Routes
+
 router.post(
     "/",
+    authenticate,
+    authorize("admin"),
     validate(productSchema, "body"),
     createProduct
 );
 
 router.put(
     "/:id",
+    authenticate,
+    authorize("admin"),
     validate(idParamsSchema, "params"),
     validate(productSchema, "body"),
     updateProduct
@@ -50,8 +69,11 @@ router.put(
 
 router.delete(
     "/:id",
+    authenticate,
+    authorize("admin"),
     validate(idParamsSchema, "params"),
     deleteProduct
 );
+
 
 export default router;

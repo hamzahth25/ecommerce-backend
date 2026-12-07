@@ -9,6 +9,10 @@ import { PoolClient } from "pg";
 import { pool } from "../config/db";
 
 import {
+    getCustomerScope
+} from "../utils/ownership";
+
+import {
     OrderItem,
     OrderItemDetails
 } from "../types/order-item.type";
@@ -155,6 +159,8 @@ export async function getAllOrderItems(
     next: NextFunction
 ) {
     try {
+        const customerId = getCustomerScope(req);
+
         const {
             page,
             limit,
@@ -173,15 +179,38 @@ export async function getAllOrderItems(
            products.price * order_items.quantity
              AS subtotal
          FROM order_items
+
          LEFT JOIN products
          ON order_items.product_id = products.product_id
+
+         LEFT JOIN orders
+         ON order_items.order_id = orders.order_id
+
+         WHERE (
+           $1::INT IS NULL
+           OR orders.customer_id = $1
+         )
+
          ORDER BY order_items.item_id
-         LIMIT $1 OFFSET $2`,
-                [limit, offset]
+
+         LIMIT $2 OFFSET $3`,
+                [
+                    customerId,
+                    limit,
+                    offset
+                ]
             );
 
         const countResult = await pool.query(
-            "SELECT COUNT(*) FROM order_items"
+            `SELECT COUNT(*)
+       FROM order_items
+       LEFT JOIN orders
+       ON order_items.order_id = orders.order_id
+       WHERE (
+         $1::INT IS NULL
+         OR orders.customer_id = $1
+       )`,
+            [customerId]
         );
 
         const total = Number(
@@ -211,6 +240,8 @@ export async function getOrderItemById(
     next: NextFunction
 ) {
     try {
+        const customerId = getCustomerScope(req);
+
         const id: number = res.locals.params.id;
 
         const result =
@@ -225,10 +256,23 @@ export async function getOrderItemById(
            products.price * order_items.quantity
              AS subtotal
          FROM order_items
+
          LEFT JOIN products
          ON order_items.product_id = products.product_id
-         WHERE order_items.item_id = $1`,
-                [id]
+
+         LEFT JOIN orders
+         ON order_items.order_id = orders.order_id
+
+         WHERE order_items.item_id = $1
+
+         AND (
+           $2::INT IS NULL
+           OR orders.customer_id = $2
+         )`,
+                [
+                    id,
+                    customerId
+                ]
             );
 
         if (result.rows.length === 0) {

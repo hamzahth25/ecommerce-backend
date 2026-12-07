@@ -9,6 +9,10 @@ import { PoolClient } from "pg";
 import { pool } from "../config/db";
 
 import {
+    getCustomerScope
+} from "../utils/ownership";
+
+import {
     Payment,
     PaymentDetails
 } from "../types/payment.type";
@@ -252,6 +256,8 @@ export async function getAllPayments(
     next: NextFunction
 ) {
     try {
+        const customerId = getCustomerScope(req);
+
         const {
             page,
             limit,
@@ -270,18 +276,40 @@ export async function getAllPayments(
          ) AS date,
          orders.customer_id,
          customers.name AS customer_name
+
        FROM payments
+
        LEFT JOIN orders
        ON payments.order_id = orders.order_id
+
        LEFT JOIN customers
        ON orders.customer_id = customers.customer_id
+
+       WHERE (
+         $1::INT IS NULL
+         OR orders.customer_id = $1
+       )
+
        ORDER BY payments.payment_id
-       LIMIT $1 OFFSET $2`,
-            [limit, offset]
+
+       LIMIT $2 OFFSET $3`,
+            [
+                customerId,
+                limit,
+                offset
+            ]
         );
 
         const countResult = await pool.query(
-            "SELECT COUNT(*) FROM payments"
+            `SELECT COUNT(*)
+       FROM payments
+       LEFT JOIN orders
+       ON payments.order_id = orders.order_id
+       WHERE (
+         $1::INT IS NULL
+         OR orders.customer_id = $1
+       )`,
+            [customerId]
         );
 
         const total = Number(
@@ -311,6 +339,8 @@ export async function getPaymentById(
     next: NextFunction
 ) {
     try {
+        const customerId = getCustomerScope(req);
+
         const id: number = res.locals.params.id;
 
         const result = await pool.query<PaymentDetails>(
@@ -325,13 +355,25 @@ export async function getPaymentById(
          ) AS date,
          orders.customer_id,
          customers.name AS customer_name
+
        FROM payments
+
        LEFT JOIN orders
        ON payments.order_id = orders.order_id
+
        LEFT JOIN customers
        ON orders.customer_id = customers.customer_id
-       WHERE payments.payment_id = $1`,
-            [id]
+
+       WHERE payments.payment_id = $1
+
+       AND (
+         $2::INT IS NULL
+         OR orders.customer_id = $2
+       )`,
+            [
+                id,
+                customerId
+            ]
         );
 
         if (result.rows.length === 0) {

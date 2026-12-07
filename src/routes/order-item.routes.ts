@@ -13,6 +13,14 @@ import {
 } from "../middlewares/validate.middleware";
 
 import {
+    authenticate
+} from "../middlewares/auth.middleware";
+
+import {
+    authorize
+} from "../middlewares/authorize.middleware";
+
+import {
     orderItemSchema
 } from "../validators/order-item.validator";
 
@@ -21,28 +29,42 @@ import {
     paginationSchema
 } from "../validators/common.validator";
 
+
 const router = express.Router();
+
+
+router.use(authenticate);
+
+
+// User and Admin Routes
 
 router.get(
     "/",
+    authorize("admin", "user"),
     validate(paginationSchema, "query"),
     getAllOrderItems
 );
 
 router.get(
     "/:id",
+    authorize("admin", "user"),
     validate(idParamsSchema, "params"),
     getOrderItemById
 );
 
+
+// Admin Routes
+
 router.post(
     "/",
+    authorize("admin"),
     validate(orderItemSchema, "body"),
     createOrderItem
 );
 
 router.put(
     "/:id",
+    authorize("admin"),
     validate(idParamsSchema, "params"),
     validate(orderItemSchema, "body"),
     updateOrderItem
@@ -50,8 +72,10 @@ router.put(
 
 router.delete(
     "/:id",
+    authorize("admin"),
     validate(idParamsSchema, "params"),
     deleteOrderItem
 );
+
 
 export default router;

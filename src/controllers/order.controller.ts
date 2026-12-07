@@ -4,6 +4,10 @@ import {
     NextFunction
 } from "express";
 
+import {
+    getCustomerScope
+} from "../utils/ownership";
+
 import { pool } from "../config/db";
 
 import {
@@ -30,6 +34,8 @@ export async function getAllOrders(
     next: NextFunction
 ) {
     try {
+        const customerId = getCustomerScope(req);
+
         const {
             page,
             limit,
@@ -45,13 +51,27 @@ export async function getAllOrders(
          FROM orders
          LEFT JOIN customers
          ON orders.customer_id = customers.customer_id
+         WHERE (
+           $1::INT IS NULL
+           OR orders.customer_id = $1
+         )
          ORDER BY orders.order_id
-         LIMIT $1 OFFSET $2`,
-                [limit, offset]
+         LIMIT $2 OFFSET $3`,
+                [
+                    customerId,
+                    limit,
+                    offset
+                ]
             );
 
         const countResult = await pool.query(
-            "SELECT COUNT(*) FROM orders"
+            `SELECT COUNT(*)
+       FROM orders
+       WHERE (
+         $1::INT IS NULL
+         OR customer_id = $1
+       )`,
+            [customerId]
         );
 
         const total = Number(
@@ -81,6 +101,8 @@ export async function getOrderById(
     next: NextFunction
 ) {
     try {
+        const customerId = getCustomerScope(req);
+
         const id: number = res.locals.params.id;
 
         const result =
@@ -92,8 +114,15 @@ export async function getOrderById(
          FROM orders
          LEFT JOIN customers
          ON orders.customer_id = customers.customer_id
-         WHERE orders.order_id = $1`,
-                [id]
+         WHERE orders.order_id = $1
+         AND (
+           $2::INT IS NULL
+           OR orders.customer_id = $2
+         )`,
+                [
+                    id,
+                    customerId
+                ]
             );
 
         if (result.rows.length === 0) {
